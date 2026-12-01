@@ -42,16 +42,30 @@ On the reference CUDA setup, the check should print `2.5.1+cu118 True`. [PyTorch
 
 ## Evaluation inputs
 
-The prepared test inputs cover 1,999 clips from the original ChaLearn First Impressions test split. The table lists the files planned for the release and their locations relative to the repository root. Download links will be added here when the assets are available. Readers with matching local copies can use them at the same paths.
+The prepared test inputs cover 1,999 clips from the original ChaLearn First Impressions test split. Download the assets and place them at the paths below, relative to the repository root. [Release v0.1.0](https://github.com/uewuu/LRGPR/releases/tag/v0.1.0)
 
-| Planned asset | Local path | Contents and use | Download |
+| Released asset | Local path | Contents and use | Download |
 | --- | --- | --- | --- |
-| `split_test/` archive | `datas/cache/split_test/` | One `.pkl` record per clip with DINOv2-face, WavLM, RoBERTa, eGeMAPS-LLD, and the five reference OCEAN scores. Required for evaluation. | Pending |
-| `taar_affect_pls5_adv3_test_seed42.npz` | `datas/cache/taar_pls5_adv3_seed42/taar_affect_pls5_adv3_test_seed42.npz` | The test IDs and their 8-dimensional Affect8 vectors. The same cache serves all three seeds. Required for evaluation. | Pending |
-| `egemaps_lld.npz` | `datas/standardization/egemaps_lld.npz` | Training-set means and standard deviations for the 25 eGeMAPS features. Required for evaluation. | Pending |
-| `annotation_test.pkl` | `annotations/annotation_test.pkl` | The original ChaLearn test annotations. Used to verify the test cohort and [rebuild the cache](#rebuild-the-test-caches). | Pending |
+| `split_test.7z.001` through `.007` | Extract to `datas/cache/` | Four feature streams and five reference OCEAN scores per test clip. Required for evaluation. | [Seven archive parts](#download-and-extract-the-test-cache) |
+| `lrgpr_chalearn_test_affect8.npz` | `datas/cache/taar_pls5_adv3_seed42/lrgpr_chalearn_test_affect8.npz` | Test IDs and 8-dimensional Affect8 vectors shared by all three seeds. Required for evaluation. | [Download](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/lrgpr_chalearn_test_affect8.npz) |
+| `egemaps_lld.npz` | `datas/standardization/egemaps_lld.npz` | Training-set means and standard deviations for the 25 eGeMAPS features. Required for evaluation. | [Download](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/egemaps_lld.npz) |
+| `annotation_test.pkl` | `annotations/annotation_test.pkl` | Original ChaLearn test annotations for verifying the test cohort and [rebuilding the cache](#rebuild-the-test-caches). | [Download](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/annotation_test.pkl) |
 
-Extract the archive with the `.pkl` records directly inside `datas/cache/split_test/`. Each record stores the scores in its `ocean` field in O, C, E, A, N order. The loader matches Affect8 to the records by sample ID. The prepared cache already includes the scores required by `evaluate.py`.
+### Download and extract the test cache
+
+Download all seven parts (about 11.4 GiB total) into the same directory. Open `split_test.7z.001` with 7-Zip and extract it to `datas/cache/`. The resulting directory `datas/cache/split_test/` contains 1,999 `.pkl` records. Each record stores the scores in its `ocean` field in O, C, E, A, N order. The loader matches Affect8 to the records by sample ID.
+
+| Part | Download |
+| --- | --- |
+| 001 | [split_test.7z.001](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/split_test.7z.001) |
+| 002 | [split_test.7z.002](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/split_test.7z.002) |
+| 003 | [split_test.7z.003](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/split_test.7z.003) |
+| 004 | [split_test.7z.004](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/split_test.7z.004) |
+| 005 | [split_test.7z.005](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/split_test.7z.005) |
+| 006 | [split_test.7z.006](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/split_test.7z.006) |
+| 007 | [split_test.7z.007](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/split_test.7z.007) |
+
+Each archive part has a SHA-256 digest in the release asset list. [Release v0.1.0](https://github.com/uewuu/LRGPR/releases/tag/v0.1.0)
 
 ChaLearn provides the original videos, transcripts, and annotations. For source data access and applicable terms, see the [dataset portal](https://chalearnlap.cvc.uab.es/dataset/24/description/) and [test data access page](https://chalearnlap.cvc.uab.cat/dataset/24/data/43/description/).
 
@@ -60,12 +74,12 @@ Verify copies of the reference preprocessing files against these SHA-256 digests
 | Reference file | SHA-256 |
 | --- | --- |
 | `egemaps_lld.npz` | `aa481ef0cb768bf4be241a396d392ddff3332e4171ec81990c7bef5638ec34cc` |
-| `taar_affect_pls5_adv3_test_seed42.npz` | `402948b1b1958f84862d8d89b3992415e0b52a9374bc749825d5f152c2b376ea` |
+| `lrgpr_chalearn_test_affect8.npz` | `402948b1b1958f84862d8d89b3992415e0b52a9374bc749825d5f152c2b376ea` |
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath @(
     '.\datas\standardization\egemaps_lld.npz'
-    '.\datas\cache\taar_pls5_adv3_seed42\taar_affect_pls5_adv3_test_seed42.npz'
+    '.\datas\cache\taar_pls5_adv3_seed42\lrgpr_chalearn_test_affect8.npz'
 )
 ```
 
@@ -129,37 +143,37 @@ python .\tools\prepare_fi_test_affect8.py `
     --output-dir .\datas_fi_rebuilt\cache\taar_pls5_adv3_seed42
 ```
 
-If the reference caches are available, pass `--reference-split .\datas\cache\split_test` to the four-stream assembler and `--reference-affect8 "$affect\taar_affect_pls5_adv3_test_seed42.npz"` to the Affect8 exporter. In the verified rebuild, all 1,999 four-stream records and labels matched, and the maximum absolute difference in Affect8 values was zero.
+If the reference caches are available, pass `--reference-split .\datas\cache\split_test` to the four-stream assembler and `--reference-affect8 "$affect\lrgpr_chalearn_test_affect8.npz"` to the Affect8 exporter. In the verified rebuild, all 1,999 four-stream records and labels matched, and the maximum absolute difference in Affect8 values was zero.
 
 ### Checkpoints
 
-The three reference student checkpoints are planned release assets. Place them in `checkpoints/`, or pass their locations directly to `--checkpoint`. Verify each file against the SHA-256 for its seed.
+Download the three reference student checkpoints to `checkpoints/`, or pass their locations directly to `--checkpoint`. Verify each file against the SHA-256 for its seed.
 
 | Seed | Filename | SHA-256 | Download |
 | --- | --- | --- | --- |
-| 42 | `checkpoint_recovery_prev.ckpt` | `614ed939303fcdb17b25591596bfcf119accb68472ae8c0704ef5729e9202869` | Pending |
-| 2024 | `checkpoint_valid_r2.ckpt` | `03425b2263f616354624ebc05cb95e8bf80fdbd57fd6a9b07b0e75ac07aeeb07` | Pending |
-| 3407 | `checkpoint_valid_racc.ckpt` | `40f1d7527cb31071ebc1de7c407e3c09f283942fc1df515a2a0a0a8f39017342` | Pending |
+| 42 | `lrgpr_chalearn_seed42.ckpt` | `614ed939303fcdb17b25591596bfcf119accb68472ae8c0704ef5729e9202869` | [Download](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/lrgpr_chalearn_seed42.ckpt) |
+| 2024 | `lrgpr_chalearn_seed2024.ckpt` | `03425b2263f616354624ebc05cb95e8bf80fdbd57fd6a9b07b0e75ac07aeeb07` | [Download](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/lrgpr_chalearn_seed2024.ckpt) |
+| 3407 | `lrgpr_chalearn_seed3407.ckpt` | `40f1d7527cb31071ebc1de7c407e3c09f283942fc1df515a2a0a0a8f39017342` | [Download](https://github.com/uewuu/LRGPR/releases/download/v0.1.0/lrgpr_chalearn_seed3407.ckpt) |
 
 The full digests above come from `run.json` for the three-seed reference evaluation. `--verify-paper-checkpoints` checks the full SHA-256 for seed 42 and the recorded prefixes for seeds 2024 and 3407.
 
 To check each downloaded file against its full digest, use `Get-FileHash` in PowerShell with the corresponding path.
 
 ```powershell
-Get-FileHash -LiteralPath '.\checkpoints\checkpoint_valid_r2.ckpt' -Algorithm SHA256 | Format-List Hash, Path
+Get-FileHash -LiteralPath '.\checkpoints\lrgpr_chalearn_seed2024.ckpt' -Algorithm SHA256 | Format-List Hash, Path
 ```
 
 ## Run evaluation
 
-From the repository root, run Seed 42 with the prepared inputs under `datas/`. If you rebuilt the caches, set `$dataRoot` to `'.\datas_fi_rebuilt'`.
+From the repository root, run Seed 42 with the prepared inputs under `datas/`. For a locally rebuilt four-stream cache, set `$dataRoot` to `'.\datas_fi_rebuilt'`. The example uses the released Affect8 archive. To use a locally rebuilt Affect8 archive, set `$affect8` to the file produced by the Affect8 exporter.
 
 ```powershell
 $dataRoot = '.\datas'
-$affect8 = Join-Path $dataRoot 'cache\taar_pls5_adv3_seed42\taar_affect_pls5_adv3_test_seed42.npz'
+$affect8 = '.\datas\cache\taar_pls5_adv3_seed42\lrgpr_chalearn_test_affect8.npz'
 python .\evaluate.py `
     --data-root "$dataRoot" `
     --affect8 "$affect8" `
-    --checkpoint 42 .\checkpoints\checkpoint_recovery_prev.ckpt `
+    --checkpoint 42 .\checkpoints\lrgpr_chalearn_seed42.ckpt `
     --device cuda:0 `
     --verify-paper-checkpoints `
     --output-dir .\retest_seed42
@@ -168,7 +182,7 @@ python .\evaluate.py `
 The Seed 42 evaluation with rebuilt inputs reproduced macro RACC **0.917264** and macro PCC **0.701998**. The three-seed run below uses the reference cache to generate the paper's across-seed summary.
 
 ```text
-python evaluate.py --data-root datas --affect8 datas/cache/taar_pls5_adv3_seed42/taar_affect_pls5_adv3_test_seed42.npz --checkpoint 42 checkpoints/checkpoint_recovery_prev.ckpt --checkpoint 2024 checkpoints/checkpoint_valid_r2.ckpt --checkpoint 3407 checkpoints/checkpoint_valid_racc.ckpt --device cuda:0 --verify-paper-checkpoints --output-dir retest_three_seeds
+python evaluate.py --data-root datas --affect8 datas/cache/taar_pls5_adv3_seed42/lrgpr_chalearn_test_affect8.npz --checkpoint 42 checkpoints/lrgpr_chalearn_seed42.ckpt --checkpoint 2024 checkpoints/lrgpr_chalearn_seed2024.ckpt --checkpoint 3407 checkpoints/lrgpr_chalearn_seed3407.ckpt --device cuda:0 --verify-paper-checkpoints --output-dir retest_three_seeds
 ```
 
 Use a new output directory for each run. The script prints the start and result of each seed, followed by the saved output directory. The reference run used `cuda:0`, a batch size of 8, and `medium` float32 matrix multiplication precision.
